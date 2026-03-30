@@ -1,0 +1,48 @@
+name: Deploy Tabler to Pages
+
+# 触发条件：当你向 dev 分支推送代码时
+on:
+  push:
+    branches: ["dev"]
+
+# 权限设置：允许机器人写入 Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. 拉取你的代码
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. 安装 Node.js 环境
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 3. 安装 pnpm 具
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      # 4. 安装项目依赖零件
+      - name: Install dependencies
+        run: pnpm install
+
+      # 5. 执行打包编译（生成静态文件）
+      - name: Build
+        run: pnpm run build
+
+      # 6. 上传生成的成品（注意路径指向 preview/dist）
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./preview/dist 
+
+      # 7. 正式发布到 GitHub Pages
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
